@@ -98,7 +98,7 @@ jobs:
           VITE_APPOINTMENTS_API_URL: /api
 
       - name: Run Lighthouse CI
-        run: npx --yes @lhci/cli@0.14.x autorun --config=./lighthouserc.js
+        run: npx --yes @lhci/cli@0.14.x autorun --config=./lighthouserc.cjs
 
   # ---------------------------------------------------------------------
   # Brings up the full stack via docker-compose (frontend, backend,
