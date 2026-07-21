@@ -36,7 +36,7 @@ const Navbar = ({ title, isLive }) => {
             <UserRound size={18} strokeWidth={2.2} />
           </span>
           <div>
-            <p className="navbar-profile-name">Dr. Front Desk</p>
+            <p className="navbar-profile-name">Dr. Omar Fathy</p>
             <p className="navbar-profile-role">Administrator</p>
           </div>
         </div>
