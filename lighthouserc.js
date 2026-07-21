@@ -1,4 +1,4 @@
-export default {
+module.exports = {
   ci: {
     collect: {
       // Serves the already-built static bundle (client/dist) rather than
