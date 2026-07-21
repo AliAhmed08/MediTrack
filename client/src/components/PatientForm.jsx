@@ -2,7 +2,7 @@ import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { Save, X } from "lucide-react";
 
-const GENDERS = ["Male", "Female", "Other"];
+const GENDERS = ["Male", "Female"];
 const STATUSES = ["Stable", "Improving", "Monitoring", "Critical"];
 
 const EMPTY_FORM = {

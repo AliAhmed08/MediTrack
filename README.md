@@ -324,7 +324,7 @@ All endpoints return JSON in the shape `{ success, data }` (or `{ success, count
 
 ## Data Models
 
-**Patient** (backend service): `name`, `age`, `gender` (`Male` | `Female` | `Other`), `phone`, `email`, `medicalCondition`, `status` (`Stable` | `Improving` | `Monitoring` | `Critical`, defaults to `Stable`), `notes`, `createdAt`, `updatedAt`.
+**Patient** (backend service): `name`, `age`, `gender` (`Male` | `Female`), `phone`, `email`, `medicalCondition`, `status` (`Stable` | `Improving` | `Monitoring` | `Critical`, defaults to `Stable`), `notes`, `createdAt`, `updatedAt`.
 
 **Appointment** (appointment service): `patient` (a patient id — the actual patient document lives in the backend service, not this one), `doctorName`, `date`, `time`, `reason`, `status` (`Scheduled` | `Completed` | `Cancelled`), `createdAt`, `updatedAt`.
 

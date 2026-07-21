@@ -18,8 +18,8 @@ const patientSchema = new mongoose.Schema(
       type: String,
       required: [true, "Gender is required"],
       enum: {
-        values: ["Male", "Female", "Other"],
-        message: "Gender must be Male, Female, or Other",
+        values: ["Male", "Female"],
+        message: "Gender must be Male or Female",
       },
     },
     phone: {
