@@ -1,0 +1,204 @@
+name: CI
+
+on:
+  push:
+    branches: ["**"]
+  pull_request:
+    branches: ["**"]
+
+env:
+  NODE_VERSION: "20"
+
+jobs:
+  # ---------------------------------------------------------------------
+  # Unit tests for the backend and appointment microservice (Jest +
+  # Supertest, backed by an in-memory MongoDB via mongodb-memory-server -
+  # no external database needed).
+  # ---------------------------------------------------------------------
+  backend-tests:
+    name: Backend tests (${{ matrix.service }})
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        service: [server, appointment-service]
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: "npm"
+          cache-dependency-path: ${{ matrix.service }}/package-lock.json
+
+      - name: Install dependencies
+        working-directory: ${{ matrix.service }}
+        run: npm ci
+
+      - name: Run tests
+        working-directory: ${{ matrix.service }}
+        run: npm test
+
+  # ---------------------------------------------------------------------
+  # Frontend unit tests (Jest + React Testing Library).
+  # ---------------------------------------------------------------------
+  frontend-unit-tests:
+    name: Frontend unit tests
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: "npm"
+          cache-dependency-path: client/package-lock.json
+
+      - name: Install dependencies
+        working-directory: client
+        run: npm ci
+
+      - name: Run tests
+        working-directory: client
+        run: npm test -- --ci --coverage
+
+      - name: Upload coverage report
+        uses: actions/upload-artifact@v4
+        with:
+          name: frontend-coverage
+          path: client/coverage
+          retention-days: 14
+
+  # ---------------------------------------------------------------------
+  # Build the production frontend bundle and audit it with Lighthouse CI.
+  # Independent of the backend being up - Lighthouse only needs the
+  # static build to audit performance/accessibility/best-practices.
+  # ---------------------------------------------------------------------
+  lighthouse:
+    name: Lighthouse CI
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: "npm"
+          cache-dependency-path: client/package-lock.json
+
+      - name: Install frontend dependencies
+        working-directory: client
+        run: npm ci
+
+      - name: Build frontend
+        working-directory: client
+        run: npm run build
+        env:
+          VITE_PATIENTS_API_URL: /api
+          VITE_APPOINTMENTS_API_URL: /api
+
+      - name: Run Lighthouse CI
+        run: npx --yes @lhci/cli@0.14.x autorun --config=./lighthouserc.js
+
+  # ---------------------------------------------------------------------
+  # Brings up the full stack via docker-compose (frontend, backend,
+  # appointment service, MongoDB) and runs:
+  #   - the Postman collection via Newman (API integration tests)
+  #   - the Playwright E2E workflow test (register -> book -> update ->
+  #     dashboard updates)
+  # against the real, containerized services - the same topology used
+  # in local development.
+  # ---------------------------------------------------------------------
+  integration-and-e2e:
+    name: Integration (Postman) + E2E tests
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+
+      - name: Start the stack
+        run: docker compose up -d --build
+
+      - name: Wait for services to be healthy
+        run: |
+          wait_for() {
+            local url=$1
+            local name=$2
+            for i in $(seq 1 30); do
+              if curl -sf "$url" > /dev/null; then
+                echo "$name is up"
+                return 0
+              fi
+              echo "Waiting for $name... ($i/30)"
+              sleep 3
+            done
+            echo "$name did not become healthy in time"
+            docker compose logs
+            exit 1
+          }
+          wait_for "http://localhost:5000/api/health" "backend"
+          wait_for "http://localhost:5001/api/health" "appointment service"
+          wait_for "http://localhost:3000" "frontend"
+
+      - name: Install root dependencies (Newman + Playwright)
+        run: npm install
+
+      - name: Run Postman/Newman integration tests
+        run: npm run postman:test
+
+      - name: Install Playwright browsers
+        run: npx playwright install --with-deps chromium
+
+      - name: Run E2E workflow test
+        run: npm run test:e2e
+        env:
+          E2E_BASE_URL: http://localhost:3000
+
+      - name: Upload Playwright report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: playwright-report
+          path: playwright-report/
+          retention-days: 14
+
+      - name: Show container logs on failure
+        if: failure()
+        run: docker compose logs
+
+      - name: Tear down the stack
+        if: always()
+        run: docker compose down -v
+
+  # ---------------------------------------------------------------------
+  # Automated semantic versioning + changelog generation. Only runs on
+  # pushes to main (not PRs), and only after every other job has passed.
+  # ---------------------------------------------------------------------
+  release:
+    name: Semantic Release
+    runs-on: ubuntu-latest
+    needs: [backend-tests, frontend-unit-tests, lighthouse, integration-and-e2e]
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    permissions:
+      contents: write
+      issues: write
+      pull-requests: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+
+      - name: Install dependencies
+        run: npm install
+
+      - name: Release
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: npx semantic-release

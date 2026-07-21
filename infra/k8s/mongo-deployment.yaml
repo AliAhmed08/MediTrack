@@ -1,0 +1,55 @@
+# NOT part of the originally requested file list - added so the cluster
+# is actually runnable end-to-end (backend-deployment.yaml and
+# appointment-deployment.yaml both point MONGO_URI at "mongo-service").
+# Single replica is fine for local Minikube use; this is not meant to
+# model a production-grade, highly-available MongoDB setup.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: mongo-deployment
+  namespace: default
+  labels:
+    app: mongo
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: mongo
+  template:
+    metadata:
+      labels:
+        app: mongo
+    spec:
+      containers:
+        - name: mongo
+          image: mongo:7
+          ports:
+            - containerPort: 27017
+          volumeMounts:
+            - name: mongo-storage
+              mountPath: /data/db
+          resources:
+            requests:
+              cpu: 100m
+              memory: 256Mi
+            limits:
+              cpu: 400m
+              memory: 512Mi
+      volumes:
+        - name: mongo-storage
+          persistentVolumeClaim:
+            claimName: mongo-pvc
+---
+# Persists MongoDB data across pod restarts using Minikube's default
+# StorageClass (hostPath-backed).
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: mongo-pvc
+  namespace: default
+spec:
+  accessModes:
+    - ReadWriteOnce
+  resources:
+    requests:
+      storage: 1Gi

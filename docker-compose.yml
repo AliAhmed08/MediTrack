@@ -1,0 +1,108 @@
+version: "3.9"
+
+# All four services join the "healthcare-network" bridge network that
+# Compose creates below. Inside that network, containers reach each other
+# using their SERVICE NAME as the hostname (e.g. "db", "backend") - never
+# a hardcoded container IP, since those IPs aren't stable across restarts.
+#
+# The only host-mapped services the browser talks to directly are
+# "frontend", "backend", and "appointment" (via the ports: mappings).
+# Container-to-container calls (backend/appointment -> db,
+# appointment -> backend) stay inside the Docker network.
+
+services:
+  # ------------------------------------------------------------------
+  # frontend - React SPA served by the Vite dev server (HMR enabled)
+  # ------------------------------------------------------------------
+  frontend:
+    build:
+      context: ./client
+      dockerfile: Dockerfile
+    container_name: healthcare-frontend
+    ports:
+      - "3000:3000"
+    environment:
+      # The browser (outside Docker) hits these HOST-mapped ports directly,
+      # so these stay as localhost URLs rather than service names.
+      VITE_PATIENTS_API_URL: http://localhost:5000/api
+      VITE_APPOINTMENTS_API_URL: http://localhost:5001/api
+    volumes:
+      - ./client:/app
+      - /app/node_modules
+    depends_on:
+      - backend
+      - appointment
+    networks:
+      - healthcare-network
+
+  # ------------------------------------------------------------------
+  # backend - Node.js/Express API responsible for patients
+  # ------------------------------------------------------------------
+  backend:
+    build:
+      context: ./server
+      dockerfile: Dockerfile
+    container_name: healthcare-backend
+    ports:
+      - "5000:5000"
+    environment:
+      PORT: 5000
+      NODE_ENV: development
+      # "db" is the MongoDB service name below, resolved via the internal
+      # Docker DNS - not an IP address.
+      MONGO_URI: mongodb://db:27017/healthcare_management_system
+      CLIENT_URL: http://localhost:3000
+    volumes:
+      - ./server:/app
+      - /app/node_modules
+    depends_on:
+      - db
+    networks:
+      - healthcare-network
+
+  # ------------------------------------------------------------------
+  # appointment - independent appointment microservice, its own process
+  # ------------------------------------------------------------------
+  appointment:
+    build:
+      context: ./appointment-service
+      dockerfile: Dockerfile
+    container_name: healthcare-appointment
+    ports:
+      - "5001:5001"
+    environment:
+      PORT: 5001
+      NODE_ENV: development
+      MONGO_URI: mongodb://db:27017/healthcare_management_system
+      CLIENT_URL: http://localhost:3000
+      # Reaches the backend container by its SERVICE NAME ("backend"),
+      # not an IP - Compose's built-in DNS resolves it on the shared network.
+      PATIENTS_SERVICE_URL: http://backend:5000/api
+    volumes:
+      - ./appointment-service:/app
+      - /app/node_modules
+    depends_on:
+      - db
+      - backend
+    networks:
+      - healthcare-network
+
+  # ------------------------------------------------------------------
+  # db - official MongoDB image, data persisted in a named volume
+  # ------------------------------------------------------------------
+  db:
+    image: mongo:7
+    container_name: healthcare-db
+    ports:
+      - "27017:27017"
+    volumes:
+      - mongo-data:/data/db
+    networks:
+      - healthcare-network
+
+networks:
+  healthcare-network:
+    driver: bridge
+
+volumes:
+  mongo-data:

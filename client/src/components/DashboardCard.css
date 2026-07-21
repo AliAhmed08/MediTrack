@@ -1,0 +1,58 @@
+@import "../styles/variables.css";
+
+.dash-card {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-sm);
+  padding: 22px;
+  transition: transform var(--transition-base), box-shadow var(--transition-base);
+}
+
+.dash-card:hover {
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-md);
+}
+
+.dash-card-icon {
+  width: 50px;
+  height: 50px;
+  border-radius: var(--radius-md);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.dash-card--primary .dash-card-icon {
+  background: var(--color-primary-100);
+  color: var(--color-primary-700);
+}
+
+.dash-card--accent .dash-card-icon {
+  background: #d9f5f0;
+  color: var(--color-accent-600);
+}
+
+.dash-card--warning .dash-card-icon {
+  background: var(--color-warning-bg);
+  color: var(--color-warning-text);
+}
+
+.dash-card-value {
+  font-family: var(--font-heading);
+  font-size: 26px;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  color: var(--color-text-primary);
+}
+
+.dash-card-label {
+  font-size: 13px;
+  color: var(--color-text-secondary);
+  margin-top: 2px;
+  font-weight: 500;
+}

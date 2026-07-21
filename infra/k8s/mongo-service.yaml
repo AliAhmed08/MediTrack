@@ -1,0 +1,19 @@
+# NOT part of the originally requested file list - internal-only
+# ClusterIP so backend/appointment pods can reach MongoDB at
+# "mongo-service:27017" via internal DNS. Never exposed through the
+# Ingress or any public-facing Service.
+apiVersion: v1
+kind: Service
+metadata:
+  name: mongo-service
+  namespace: default
+  labels:
+    app: mongo
+spec:
+  type: ClusterIP
+  selector:
+    app: mongo
+  ports:
+    - port: 27017
+      targetPort: 27017
+      protocol: TCP

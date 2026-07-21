@@ -1,0 +1,18 @@
+# ClusterIP exposing frontend pods internally as "frontend-service".
+# Not reachable from outside the cluster directly - only the Ingress
+# Controller routes external traffic to it (see ingress.yaml).
+apiVersion: v1
+kind: Service
+metadata:
+  name: frontend-service
+  namespace: default
+  labels:
+    app: frontend
+spec:
+  type: ClusterIP
+  selector:
+    app: frontend
+  ports:
+    - port: 80
+      targetPort: 80
+      protocol: TCP

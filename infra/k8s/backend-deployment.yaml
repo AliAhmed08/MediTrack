@@ -1,0 +1,66 @@
+# Node.js API (patients), 3 replicas.
+# 3 replicas (not 1-2) specifically so peak appointment-booking traffic
+# is load-balanced across pods by backend-service instead of queuing up
+# behind a single process - the ReplicaSet under this Deployment keeps
+# 3 pods alive at all times and replaces any that fail health checks.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: backend-deployment
+  namespace: default
+  labels:
+    app: backend
+spec:
+  replicas: 3
+  selector:
+    matchLabels:
+      app: backend
+  template:
+    metadata:
+      labels:
+        app: backend
+    spec:
+      containers:
+        - name: backend
+          image: healthcare-backend:latest
+          imagePullPolicy: IfNotPresent
+          ports:
+            - containerPort: 5000
+          env:
+            - name: PORT
+              value: "5000"
+            - name: NODE_ENV
+              value: "production"
+            # MongoDB is reached purely through internal cluster DNS -
+            # "mongo-service" resolves inside the "default" namespace
+            # without any public IP or firewall rule.
+            - name: MONGO_URI
+              value: "mongodb://mongo-service:27017/healthcare_management_system"
+            - name: CLIENT_URL
+              value: "https://hospital.local"
+            # Demonstrates the backend reaching the appointment
+            # microservice via Kubernetes internal DNS: the short name
+            # "appointment-service" resolves because both Services live
+            # in the same "default" namespace (see infra/k8s/README.md
+            # for the full DNS format and cross-namespace example).
+            - name: APPOINTMENT_SERVICE_URL
+              value: "http://appointment-service:5001/api"
+          resources:
+            requests:
+              cpu: 100m
+              memory: 128Mi
+            limits:
+              cpu: 300m
+              memory: 256Mi
+          readinessProbe:
+            httpGet:
+              path: /api/health
+              port: 5000
+            initialDelaySeconds: 5
+            periodSeconds: 10
+          livenessProbe:
+            httpGet:
+              path: /api/health
+              port: 5000
+            initialDelaySeconds: 10
+            periodSeconds: 15

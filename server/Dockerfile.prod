@@ -1,0 +1,15 @@
+# Production image used by infra/k8s/backend-deployment.yaml.
+# Runs with plain `node server.js` (no nodemon) - server/Dockerfile is
+# the dev-mode equivalent used by docker-compose.
+FROM node:20-alpine
+
+WORKDIR /app
+
+COPY package*.json ./
+RUN npm install --omit=dev
+
+COPY . .
+
+EXPOSE 5000
+
+CMD ["node", "server.js"]

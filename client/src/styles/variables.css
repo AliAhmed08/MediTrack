@@ -1,0 +1,54 @@
+:root {
+  /* Typography */
+  --font-heading: "Manrope", "Public Sans", sans-serif;
+  --font-body: "Public Sans", "Manrope", sans-serif;
+
+  /* Brand blue scale */
+  --color-primary-50: #eef4ff;
+  --color-primary-100: #dbe7fe;
+  --color-primary-200: #b9d1fd;
+  --color-primary-300: #8bb2fb;
+  --color-primary-500: #3568f0;
+  --color-primary-600: #2452d9;
+  --color-primary-700: #1d3fb0;
+  --color-primary-900: #14276b;
+
+  /* Accent teal (used sparingly for positive / success states) */
+  --color-accent-500: #14b8a6;
+  --color-accent-600: #0f9488;
+
+  /* Status colors */
+  --color-success-bg: #e7f8f0;
+  --color-success-text: #157a52;
+  --color-warning-bg: #fff4e0;
+  --color-warning-text: #a15c00;
+  --color-danger-bg: #fdeced;
+  --color-danger-text: #c22a3a;
+  --color-danger-500: #e0384a;
+  --color-danger-600: #c22a3a;
+
+  /* Neutrals */
+  --color-bg: #f4f6fb;
+  --color-surface: #ffffff;
+  --color-surface-muted: #f8f9fd;
+  --color-border: #e5e9f2;
+  --color-text-primary: #1a2340;
+  --color-text-secondary: #5b6485;
+  --color-text-muted: #97a0bd;
+
+  /* Radii */
+  --radius-sm: 10px;
+  --radius-md: 16px;
+  --radius-lg: 22px;
+  --radius-pill: 999px;
+
+  /* Shadows */
+  --shadow-sm: 0 1px 2px rgba(20, 30, 70, 0.05);
+  --shadow-md: 0 8px 24px rgba(29, 47, 110, 0.08);
+  --shadow-lg: 0 16px 40px rgba(29, 47, 110, 0.12);
+
+  /* Layout */
+  --sidebar-width: 250px;
+  --navbar-height: 72px;
+  --transition-base: 180ms ease;
+}

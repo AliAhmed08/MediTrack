@@ -1,0 +1,60 @@
+# Appointment microservice, 2 replicas.
+# Runs as its own Deployment/ReplicaSet, completely independent from
+# backend-deployment - it can be scaled, restarted, or redeployed
+# without touching the patients API.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: appointment-deployment
+  namespace: default
+  labels:
+    app: appointment
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: appointment
+  template:
+    metadata:
+      labels:
+        app: appointment
+    spec:
+      containers:
+        - name: appointment
+          image: healthcare-appointment:latest
+          imagePullPolicy: IfNotPresent
+          ports:
+            - containerPort: 5001
+          env:
+            - name: PORT
+              value: "5001"
+            - name: NODE_ENV
+              value: "production"
+            - name: MONGO_URI
+              value: "mongodb://mongo-service:27017/healthcare_management_system"
+            - name: CLIENT_URL
+              value: "https://hospital.local"
+            # Reaches the backend (patients) service via Kubernetes
+            # internal DNS - "backend-service" resolves within the same
+            # "default" namespace, no public IP or firewall rule needed.
+            - name: PATIENTS_SERVICE_URL
+              value: "http://backend-service:5000/api"
+          resources:
+            requests:
+              cpu: 75m
+              memory: 96Mi
+            limits:
+              cpu: 200m
+              memory: 192Mi
+          readinessProbe:
+            httpGet:
+              path: /api/health
+              port: 5001
+            initialDelaySeconds: 5
+            periodSeconds: 10
+          livenessProbe:
+            httpGet:
+              path: /api/health
+              port: 5001
+            initialDelaySeconds: 10
+            periodSeconds: 15

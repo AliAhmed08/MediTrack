@@ -1,0 +1,19 @@
+# ClusterIP exposing backend pods internally as "backend-service".
+# Load-balances across all 3 backend-deployment replicas. Reached by the
+# Ingress Controller (external traffic) and by the appointment service
+# (internal traffic) using this same DNS name - no public IP involved.
+apiVersion: v1
+kind: Service
+metadata:
+  name: backend-service
+  namespace: default
+  labels:
+    app: backend
+spec:
+  type: ClusterIP
+  selector:
+    app: backend
+  ports:
+    - port: 5000
+      targetPort: 5000
+      protocol: TCP

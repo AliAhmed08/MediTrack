@@ -1,0 +1,38 @@
+# Production image used by the Kubernetes manifests (infra/k8s/).
+# Multi-stage build: compile the React app with Vite, then serve the
+# static output with nginx instead of the Vite dev server used in
+# docker-compose (client/Dockerfile is the dev-mode equivalent).
+
+# ---- Stage 1: build ----
+FROM node:20-alpine AS build
+
+WORKDIR /app
+
+COPY package*.json ./
+RUN npm install
+
+COPY . .
+
+# Baked in at build time since this is a static build (no server-side env
+# access at runtime). Both clients share the same "/api" base - the
+# Ingress (infra/k8s/ingress.yaml) routes /api/appointments to the
+# appointment service and everything else under /api to the backend,
+# matching the path each service's Express app already mounts routes
+# under (/api/patients, /api/appointments). Override with --build-arg
+# if you're pointing this image at a different Ingress host setup.
+ARG VITE_PATIENTS_API_URL=/api
+ARG VITE_APPOINTMENTS_API_URL=/api
+ENV VITE_PATIENTS_API_URL=$VITE_PATIENTS_API_URL
+ENV VITE_APPOINTMENTS_API_URL=$VITE_APPOINTMENTS_API_URL
+
+RUN npm run build
+
+# ---- Stage 2: serve ----
+FROM nginx:1.27-alpine
+
+COPY --from=build /app/dist /usr/share/nginx/html
+COPY nginx.conf /etc/nginx/conf.d/default.conf
+
+EXPOSE 80
+
+CMD ["nginx", "-g", "daemon off;"]

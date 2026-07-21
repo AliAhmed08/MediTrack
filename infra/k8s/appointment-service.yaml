@@ -1,0 +1,18 @@
+# ClusterIP for appointment microservice, addressable at
+# "appointment-service" from anywhere in the "default" namespace -
+# e.g. http://appointment-service:5001 - via Kubernetes internal DNS.
+apiVersion: v1
+kind: Service
+metadata:
+  name: appointment-service
+  namespace: default
+  labels:
+    app: appointment
+spec:
+  type: ClusterIP
+  selector:
+    app: appointment
+  ports:
+    - port: 5001
+      targetPort: 5001
+      protocol: TCP

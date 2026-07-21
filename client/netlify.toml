@@ -1,0 +1,23 @@
+[build]
+  base = "client"
+  command = "npm run build"
+  publish = "client/dist"
+
+# React Router uses client-side routing - without this, refreshing on a
+# deep link (e.g. /patients/edit/123) would 404, since no such static
+# file exists. Every path falls back to index.html and the SPA's router
+# takes it from there.
+[[redirects]]
+  from = "/*"
+  to = "/index.html"
+  status = 200
+
+# VITE_PATIENTS_API_URL and VITE_APPOINTMENTS_API_URL are NOT set here on
+# purpose - they're build-time env vars (baked into the bundle by Vite,
+# see client/Dockerfile.prod's ARG/ENV pattern for the same idea), so
+# they belong in Netlify's Site settings -> Environment variables, not
+# in this file. Set them to your deployed backend/appointment Vercel
+# URLs, e.g.:
+#   VITE_PATIENTS_API_URL=https://meditrack-backend.vercel.app/api
+#   VITE_APPOINTMENTS_API_URL=https://meditrack-appointment.vercel.app/api
+# See infra/docs/DEPLOYMENT.md for the full walkthrough.
