@@ -92,7 +92,9 @@ test.describe("Register patient -> book appointment -> update record -> dashboar
 
       await expect(page.getByText("Medical record updated.")).toBeVisible();
       // The status badge next to "Update Record" should now read "Improving".
-      await expect(page.getByText("Improving")).toBeVisible();
+
+await expect(page.locator('section').getByText("Improving")).toBeVisible();
+
     });
 
     // ---- Step 4: Dashboard updates ----
