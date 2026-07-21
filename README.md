@@ -1,6 +1,6 @@
 # MediTrack — Healthcare Management System
 
-A full-stack Healthcare Management System built with the **MERN stack** (MongoDB, Express, React, Node.js) as a university software engineering project. It's organized as four independent, containerized services orchestrated with Docker Compose (or natively on Kubernetes — see `infra/k8s/`), and demonstrates clean MVC architecture, a complete CRUD workflow, service-to-service HTTP communication, real-time multi-device sync, and automated testing.
+A full-stack Healthcare Management System built with the **MERN stack** (MongoDB, Express, React, Node.js) as a software engineering project. It's organized as four independent, containerized services orchestrated with Docker Compose (or natively on Kubernetes — see `infra/k8s/`), and demonstrates clean MVC architecture, a complete CRUD workflow, service-to-service HTTP communication, real-time multi-device sync, and automated testing.
 
 > This is a learning-oriented project, not an enterprise hospital system. The goal is to showcase good software engineering and microservice/containerization practices in a small, understandable codebase.
 
@@ -353,4 +353,4 @@ Patient and appointment changes made on one device show up on every other connec
 
 ## License
 
-This project was created for educational purposes as part of a university software engineering course.
+This project was created for educational purposes as part of a software engineering course.

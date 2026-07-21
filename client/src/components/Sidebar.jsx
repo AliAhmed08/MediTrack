@@ -42,7 +42,6 @@ const Sidebar = () => {
 
       <div className="sidebar-footer">
         <p>MediTrack v1.0</p>
-        <p>University SE Project</p>
       </div>
     </aside>
   );

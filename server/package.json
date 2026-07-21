@@ -1,7 +1,7 @@
 {
   "name": "healthcare-management-system-server",
   "version": "1.0.0",
-  "description": "Backend API for the Healthcare Management System (MERN stack university project)",
+  "description": "Backend API for the Healthcare Management System (MERN stack project)",
   "type": "module",
   "main": "server.js",
   "scripts": {
